@@ -18,21 +18,24 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of markovspells is to ...
+The goal of `markovspells` is to provide tools for homogeneous and
+time-inhomogeneous Markov-chain modelling of hydroclimatic state sequences.
+The package supports custom static and dynamic thresholds, multi-state
+classifications, flexible spell definitions, and time-varying transition
+structures across weeks, months, seasons, crop phases, or custom periods.
 
 ## Installation
 
-You can install the development version of markovspells like so:
+You can install the development version of `markovspells` from GitHub with:
 
-``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+```r
+# install.packages("remotes")
+remotes::install_github("YOUR_USERNAME/markovspells")
 ```
 
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
-
-```{r example}
+```r
 library(markovspells)
 
 states <- define_states(
@@ -48,7 +51,24 @@ states <- define_states(
 )
 
 states
+```
 
+## Installation
+
+You can install the development version of markovspells from [GitHub](https://github.com/) with:
+
+``` r
+# install.packages("pak")
+pak::pak("menonviveks/markovspells")
+```
+
+## Example
+
+This is a basic example which shows you how to solve a common problem:
+
+```{r example}
+library(markovspells)
+## basic example code
 ```
 
 What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
