@@ -4,10 +4,12 @@
 \alias{transition_matrix}
 \title{Extract a transition-probability matrix}
 \usage{
-transition_matrix(model, ...)
+transition_matrix(model, period = NULL, ...)
 }
 \arguments{
-\item{model}{An object of class \code{ms_markov}.}
+\item{model}{An object of class \code{ms_markov} or \code{ms_inhomogeneous}.}
+
+\item{period}{Optional period name. Required for an inhomogeneous model.}
 
 \item{...}{Additional arguments passed to methods.}
 }
@@ -15,5 +17,6 @@ transition_matrix(model, ...)
 A transition-probability matrix.
 }
 \description{
-Extract a transition-probability matrix
+Extracts the transition-probability matrix from a fitted homogeneous or
+time-inhomogeneous Markov-chain model.
 }
