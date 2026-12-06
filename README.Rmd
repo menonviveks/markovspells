@@ -34,7 +34,21 @@ This is a basic example which shows you how to solve a common problem:
 
 ```{r example}
 library(markovspells)
-## basic example code
+
+states <- define_states(
+  data = sample_rainfall,
+  date = "date",
+  variable = "rainfall",
+  dynamic_variable = "aet",
+  rule = "dynamic_threshold",
+  comparison = ">=",
+  labels = c("dry", "wet"),
+  group = "district",
+  time_unit = "day"
+)
+
+states
+
 ```
 
 What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
