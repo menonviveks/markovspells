@@ -1,59 +1,57 @@
----
-output: github_document
----
-
-<!-- badges: start -->
-<!-- badges: end -->
+<div align="center">
 
 # markovspells
 
-The goal of `markovspells` is to provide flexible tools for homogeneous and
-time-inhomogeneous Markov-chain modelling of hydroclimatic state sequences.
+**Markov-chain modelling and hydroclimatic spell analysis in R**
 
-The package is designed for rainfall, soil moisture, drought indices,
-streamflow, irrigation status, and other discrete hydrological or agricultural
-state variables. It supports custom static and dynamic thresholds, two or more
-states, flexible spell definitions, and time-varying transition structures
-across days, weeks, months, seasons, crop phases, or custom periods.
+[![R-CMD-check](https://github.com/menonviveks/markovspells/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/menonviveks/markovspells/actions/workflows/R-CMD-check.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![R version](https://img.shields.io/badge/R-%E2%89%A54.1-blue)](https://www.r-project.org/)
 
-## Features
+</div>
 
-- Define hydroclimatic states using predefined labels, static thresholds,
-  dynamic thresholds, custom expressions, quantiles, or multi-state rules.
-- Fit homogeneous Markov chains of order 1, 2, and 3.
-- Fit time-inhomogeneous Markov chains with transition probabilities varying
-  by week, month, season, crop phase, or custom periods.
-- Define custom crop calendars with user-specified crop names, phase names,
-  phase durations, start dates, and end dates.
-- Estimate wet, dry, and custom spell probabilities and spell lengths.
-- Compare Markov models using log-likelihood, AIC, BIC, and state-prediction
-  accuracy.
-- Validate models using expanding-window or leave-one-year-out cross-validation.
-- Simulate future state sequences and estimate prolonged dry or wet spell risk.
-- Generate publication-quality heatmaps, transition plots, spell distributions,
-  state rasters, and simulation plots.
-- Export result tables and figures for reports, theses, and scientific
-  publications.
+---
 
-## Installation
+`markovspells` provides a practical workflow for modelling hydroclimatic state
+sequences with Markov chains and analysing the resulting spells.
 
-You can install the development version of `markovspells` from GitHub with:
+It is designed for rainfall, drought, soil-moisture, temperature, and crop-water
+applications where observations can be classified into discrete states such as
+`dry` and `wet`.
+
+## ✨ Features
+
+| Feature | Function | Description |
+|---|---|---|
+| State definition | `define_states()` | Convert time-ordered observations into a validated state sequence |
+| Homogeneous models | `fit_homogeneous()` | Fit a first-order Markov-chain model with constant transition probabilities |
+| Time-inhomogeneous models | `fit_inhomogeneous()` | Estimate transition matrices by week, month, season, or crop phase |
+| Spell detection | `identify_spells()` | Identify consecutive runs of the same state |
+| Spell summaries | `summarise_spells()` | Calculate spell counts, durations, and summary statistics |
+| Transition plots | `plot_transitions()` | Visualise transition probabilities as a heatmap |
+| Crop-phase calendars | `define_crop_phases()` | Define crop-growth periods for phase-specific modelling |
+| Model comparison | `compare_models()` | Compare models using log-likelihood, AIC, and BIC |
+
+## 📦 Installation
+
+Install the development version from GitHub:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("YOUR_USERNAME/markovspells")
+remotes::install_github("menonviveks/markovspells")
 ```
 
-## Example: rainfall–AET states
-
-This example classifies daily rainfall as wet or dry using actual
-evapotranspiration (AET) as a dynamic threshold. A day is classified as wet
-when rainfall is equal to or greater than AET; otherwise, it is classified as
-dry.
+Load the package:
 
 ```r
 library(markovspells)
+```
 
+## 🚀 Quick start
+
+### 1. Create example data
+
+```r
 set.seed(123)
 
 sample_rainfall <- data.frame(
@@ -69,7 +67,14 @@ sample_rainfall <- data.frame(
   ),
   aet = runif(n = 153, min = 2, max = 6)
 )
+```
 
+### 2. Define hydroclimatic states
+
+A day is classified as `wet` when rainfall is greater than or equal to AET, and
+`dry` otherwise.
+
+```r
 states <- define_states(
   data = sample_rainfall,
   date = "date",
@@ -82,244 +87,220 @@ states <- define_states(
   time_unit = "day"
 )
 
-states
+head(states)
 ```
 
-## Fit a homogeneous Markov chain
-
-A homogeneous Markov chain assumes that transition probabilities remain
-constant over time.
+### 3. Fit a homogeneous Markov chain
 
 ```r
-model <- fit_homogeneous(
+homogeneous_model <- fit_homogeneous(states, order = 1)
+
+homogeneous_model
+```
+
+Extract the transition-probability matrix:
+
+```r
+transition_matrix(homogeneous_model)
+```
+
+Visualise the transition probabilities:
+
+```r
+plot_transitions(homogeneous_model)
+```
+
+## 🌦️ Time-inhomogeneous modelling
+
+Estimate separate transition matrices for each month:
+
+```r
+inhomogeneous_model <- fit_inhomogeneous(
   states,
-  order = 1
+  time_unit = "month"
 )
 
-model
-
-transition_matrix(model)
+inhomogeneous_model
 ```
 
-The resulting transition-probability matrix shows the probability of moving
-from one state to another:
-
-\[
-P(S_{t+1}=j \mid S_t=i)
-\]
-
-For a two-state wet/dry sequence, the matrix contains:
-
-- Dry-to-dry probability
-- Dry-to-wet probability
-- Wet-to-dry probability
-- Wet-to-wet probability
-
-## Visualise transitions
+Extract the June 2020 transition matrix:
 
 ```r
-plot_transitions(
-  model,
-  type = "heatmap"
+transition_matrix(
+  inhomogeneous_model,
+  period = "2020-06"
 )
 ```
 
-## Define a custom crop calendar
-
-The package supports any crop, any number of growth phases, and any phase
-duration. The following example defines a medium-duration rice calendar with
-six phases.
+Plot all monthly transition matrices:
 
 ```r
-rice_phases <- create_crop_phases(
+plot_inhomogeneous(inhomogeneous_model)
+```
+
+## 📊 Spell analysis
+
+Identify consecutive dry and wet spells:
+
+```r
+spells <- identify_spells(states)
+
+spells
+```
+
+Summarise spell durations:
+
+```r
+spell_summary <- summarise_spells(spells)
+
+spell_summary
+```
+
+Plot the distribution of spell durations:
+
+```r
+plot_spells(spells)
+```
+
+## ⚖️ Compare models
+
+Compare the homogeneous and time-inhomogeneous models using log-likelihood, AIC,
+and BIC. Lower AIC and BIC values indicate a better balance between fit and
+complexity.
+
+```r
+comparison <- compare_models(
+  homogeneous_model,
+  inhomogeneous_model
+)
+
+comparison
+```
+
+## 🌾 Crop-phase models
+
+Define a rice crop calendar:
+
+```r
+rice_calendar <- define_crop_phases(
   crop = "rice",
-  variety = "medium_duration",
-  sowing_date = as.Date("2026-06-01"),
-  phase = c(
-    "sowing",
+  sowing_date = "2020-06-15",
+  phases = c(
+    "land_preparation",
     "transplanting",
-    "vegetative_growth",
-    "flowering",
-    "grain_filling",
-    "harvesting"
+    "vegetative",
+    "reproductive",
+    "maturity"
   ),
-  duration = c(19, 20, 36, 26, 25, 27),
-  duration_unit = "day"
+  durations = c(10, 15, 40, 35, 20)
 )
 
-rice_phases
+rice_calendar
 ```
 
-The package automatically calculates the start and end dates of each phase
-from the sowing date and phase durations.
+Create a state sequence that exactly covers the crop-calendar period:
 
-## Fit a crop-phase Markov model
+```r
+crop_rainfall <- data.frame(
+  date = seq(
+    as.Date("2020-06-15"),
+    as.Date("2020-10-12"),
+    by = "day"
+  ),
+  district = "Bankura",
+  rainfall = pmax(
+    0,
+    rgamma(n = 120, shape = 0.8, scale = 12)
+  ),
+  aet = runif(n = 120, min = 2, max = 6)
+)
 
-A time-inhomogeneous Markov chain allows transition probabilities to change
-across crop growth phases. This is useful because moisture persistence and
-drought risk can differ substantially between sowing, vegetative growth,
-flowering, grain filling, and harvesting.
+crop_states <- define_states(
+  data = crop_rainfall,
+  date = "date",
+  variable = "rainfall",
+  dynamic_variable = "aet",
+  rule = "dynamic_threshold",
+  comparison = ">=",
+  labels = c("dry", "wet"),
+  group = "district",
+  time_unit = "day"
+)
+```
+
+Fit a crop-phase Markov-chain model:
 
 ```r
 crop_model <- fit_inhomogeneous(
-  states,
+  crop_states,
   time_unit = "crop_phase",
-  period = rice_phases,
-  order = 1
+  period = rice_calendar
 )
 
 crop_model
 ```
 
-## Extract crop-phase transition matrices
+Extract the transition matrix for the vegetative phase:
 
 ```r
 transition_matrix(
   crop_model,
-  time_unit = "crop_phase",
-  period = rice_phases
+  period = "vegetative"
 )
 ```
 
-## Spell analysis
-
-Spell analysis identifies consecutive runs of one or more user-defined states.
-For example, a dry spell may include both `severe_dry` and `dry` states, while
-a favourable spell may include `moderate` and `wet` states.
+Plot crop-phase transition probabilities:
 
 ```r
-spells <- define_spells(
-  states,
-  spell_states = list(
-    dry = c("dry"),
-    wet = c("wet")
-  )
-)
-
-spell_summary <- summarise_spells(
-  spells,
-  time_unit = "crop_phase",
-  period = rice_phases,
-  group = "district"
-)
-
-spell_summary
+plot_crop_phases(crop_model)
 ```
 
-## Expected spell length
+## 🧭 Typical workflow
 
-For a first-order two-state Markov chain, expected spell length can be
-estimated from state-persistence probabilities. For example, the expected
-wet-spell length depends on the wet-to-wet transition probability, while the
-expected dry-spell length depends on the dry-to-dry transition probability.
+```text
+Raw hydroclimatic observations
+              |
+              v
+      define_states()
+              |
+              v
+   fit_homogeneous() / fit_inhomogeneous()
+              |
+              v
+ transition_matrix() / plot_transitions()
+              |
+              v
+       identify_spells()
+              |
+              v
+      summarise_spells() / plot_spells()
+              |
+              v
+         compare_models()
+```
+
+## 📚 Learn more
+
+See the package vignette for a complete walkthrough:
 
 ```r
-expected_spell_length(
-  crop_model,
-  state = c("wet", "dry"),
-  time_unit = "crop_phase",
-  period = rice_phases
-)
+browseVignettes("markovspells")
 ```
 
-## Plot spell heatmaps
+## 🛠️ Package status
 
-```r
-plot_spell_heatmap(
-  states,
-  model = crop_model,
-  time_unit = "crop_phase",
-  period = rice_phases,
-  metric = "expected_dry_length",
-  group = "district"
-)
-```
+`markovspells` is under active development.
 
-## Compare Markov models
+Current functionality includes:
 
-```r
-models <- compare_markov(
-  states,
-  models = c(
-    "homogeneous_1",
-    "homogeneous_2",
-    "homogeneous_3",
-    "inhomogeneous_week",
-    "inhomogeneous_month",
-    "inhomogeneous_crop_phase"
-  ),
-  period = rice_phases,
-  criterion = c("aic", "bic", "accuracy"),
-  cross_validation = TRUE,
-  cv_method = "expanding_window"
-)
+- State definition
+- First-order homogeneous Markov-chain modelling
+- Time-inhomogeneous Markov-chain modelling
+- Spell identification and summaries
+- Crop-phase calendars
+- Transition and spell visualisation
+- Model comparison
 
-models
-```
+## 📄 License
 
-## Simulate future spell risk
-
-```r
-simulation <- simulate_spells(
-  crop_model,
-  n_sim = 1000,
-  horizon = 153,
-  time_unit = "crop_phase",
-  period = rice_phases,
-  start_date = as.Date("2027-06-01"),
-  seed = 123
-)
-
-simulation
-```
-
-## Multi-state example
-
-The package is not limited to wet and dry states. For example, rainfall can be
-classified into five moisture regimes using a custom expression:
-
-```r
-multi_states <- define_states(
-  data = sample_rainfall,
-  date = "date",
-  variable = "rainfall",
-  dynamic_variable = "aet",
-  rule = "custom_expression",
-  expression = dplyr::case_when(
-    rainfall < 0.5 * aet ~ "severe_dry",
-    rainfall < aet ~ "dry",
-    rainfall < 1.5 * aet ~ "moderate",
-    rainfall < 3 * aet ~ "wet",
-    TRUE ~ "excess"
-  ),
-  group = "district",
-  time_unit = "day"
-)
-
-multi_states
-```
-
-## Roadmap
-
-Planned features include:
-
-- Multi-state homogeneous and time-inhomogeneous Markov-chain models.
-- Higher-order time-inhomogeneous Markov chains.
-- Bayesian transition-probability estimation.
-- Covariate-dependent transition models.
-- Advanced spell-risk metrics.
-- Automated HTML, Word, and PDF reporting.
-- Additional built-in crop calendars and agroclimatic examples.
-
-## Citation
-
-If you use `markovspells`, please cite the package and the underlying research
-where appropriate.
-
-```r
-citation("markovspells")
-```
-
-## License
-
-This package is licensed under the MIT License.
+This package is licensed under the [MIT License](LICENSE).

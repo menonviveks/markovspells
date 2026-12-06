@@ -2,9 +2,15 @@
 % Please edit documentation in R/extract_results.R
 \name{transition_matrix}
 \alias{transition_matrix}
+\alias{transition_matrix.ms_markov}
+\alias{transition_matrix.ms_inhomogeneous}
 \title{Extract a transition-probability matrix}
 \usage{
 transition_matrix(model, period = NULL, ...)
+
+\method{transition_matrix}{ms_markov}(model, period = NULL, ...)
+
+\method{transition_matrix}{ms_inhomogeneous}(model, period = NULL, ...)
 }
 \arguments{
 \item{model}{An object of class \code{ms_markov} or \code{ms_inhomogeneous}.}

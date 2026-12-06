@@ -1,0 +1,255 @@
+---
+title: "Get started with markovspells"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with markovspells}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(markovspells)
+```
+
+# Introduction
+
+`markovspells` provides tools for Markov-chain modelling and spell analysis of
+hydroclimatic state sequences. It supports homogeneous and time-inhomogeneous
+Markov-chain models, spell identification, spell summaries, transition-matrix
+plots, and comparisons between models.
+
+This vignette demonstrates a basic workflow using simulated daily rainfall and
+actual evapotranspiration (AET) data for Bankura district.
+
+# Create example data
+
+```{r data}
+set.seed(123)
+
+sample_rainfall <- data.frame(
+  date = seq(
+    as.Date("2020-06-01"),
+    as.Date("2020-10-31"),
+    by = "day"
+  ),
+  district = "Bankura",
+  rainfall = pmax(
+    0,
+    rgamma(n = 153, shape = 0.8, scale = 12)
+  ),
+  aet = runif(n = 153, min = 2, max = 6)
+)
+
+head(sample_rainfall)
+```
+
+# Define hydroclimatic states
+
+The `define_states()` function converts a time-ordered data frame into a
+validated state sequence. Here, a day is classified as wet when rainfall is
+greater than or equal to AET, and dry otherwise.
+
+```{r states}
+states <- define_states(
+  data = sample_rainfall,
+  date = "date",
+  variable = "rainfall",
+  dynamic_variable = "aet",
+  rule = "dynamic_threshold",
+  comparison = ">=",
+  labels = c("dry", "wet"),
+  group = "district",
+  time_unit = "day"
+)
+
+head(states)
+```
+
+# Fit a homogeneous Markov chain
+
+A homogeneous Markov chain assumes that transition probabilities are constant
+across the entire study period.
+
+```{r homogeneous}
+homogeneous_model <- fit_homogeneous(states, order = 1)
+
+homogeneous_model
+```
+
+Extract the transition-probability matrix:
+
+```{r homogeneous-matrix}
+transition_matrix(homogeneous_model)
+```
+
+Plot the transition probabilities:
+
+```{r homogeneous-plot}
+plot_transitions(homogeneous_model)
+```
+
+# Fit a time-inhomogeneous Markov chain
+
+A time-inhomogeneous Markov chain estimates separate transition matrices for
+different time periods. In this example, a separate matrix is estimated for
+each month.
+
+```{r inhomogeneous}
+inhomogeneous_model <- fit_inhomogeneous(
+  states,
+  time_unit = "month"
+)
+
+inhomogeneous_model
+```
+
+Extract the transition matrix for June 2020:
+
+```{r inhomogeneous-matrix}
+transition_matrix(
+  inhomogeneous_model,
+  period = "2020-06"
+)
+```
+
+Plot all monthly transition matrices:
+
+```{r inhomogeneous-plot}
+plot_inhomogeneous(inhomogeneous_model)
+```
+
+# Identify hydroclimatic spells
+
+A spell is a consecutive run of the same state. For example, a dry spell is a
+sequence of consecutive dry days.
+
+```{r spells}
+spells <- identify_spells(states)
+
+spells
+```
+
+Summarise spell durations:
+
+```{r spell-summary}
+spell_summary <- summarise_spells(spells)
+
+spell_summary
+```
+
+Plot the distribution of spell durations:
+
+```{r spell-plot}
+plot_spells(spells)
+```
+
+# Compare models
+
+Use AIC and BIC to compare the homogeneous and time-inhomogeneous models. Lower
+AIC and BIC values indicate a better balance between model fit and complexity.
+
+```{r comparison}
+comparison <- compare_models(
+  homogeneous_model,
+  inhomogeneous_model
+)
+
+comparison
+```
+
+# Crop-phase models
+
+You can define a crop-phase calendar and fit a Markov-chain model separately
+for each crop phase.
+
+```{r crop-calendar}
+rice_calendar <- define_crop_phases(
+  crop = "rice",
+  sowing_date = "2020-06-15",
+  phases = c(
+    "land_preparation",
+    "transplanting",
+    "vegetative",
+    "reproductive",
+    "maturity"
+  ),
+  durations = c(10, 15, 40, 35, 20)
+)
+
+rice_calendar
+```
+
+Create a state sequence that covers exactly the crop-calendar period:
+
+```{r crop-data}
+crop_rainfall <- data.frame(
+  date = seq(
+    as.Date("2020-06-15"),
+    as.Date("2020-10-12"),
+    by = "day"
+  ),
+  district = "Bankura",
+  rainfall = pmax(
+    0,
+    rgamma(n = 120, shape = 0.8, scale = 12)
+  ),
+  aet = runif(n = 120, min = 2, max = 6)
+)
+
+crop_states <- define_states(
+  data = crop_rainfall,
+  date = "date",
+  variable = "rainfall",
+  dynamic_variable = "aet",
+  rule = "dynamic_threshold",
+  comparison = ">=",
+  labels = c("dry", "wet"),
+  group = "district",
+  time_unit = "day"
+)
+```
+
+Fit a crop-phase Markov-chain model:
+
+```{r crop-model}
+crop_model <- fit_inhomogeneous(
+  crop_states,
+  time_unit = "crop_phase",
+  period = rice_calendar
+)
+
+crop_model
+```
+
+Extract the transition matrix for the vegetative phase:
+
+```{r crop-matrix}
+transition_matrix(
+  crop_model,
+  period = "vegetative"
+)
+```
+
+Plot crop-phase transition probabilities:
+
+```{r crop-plot}
+plot_crop_phases(crop_model)
+```
+
+# Next steps
+
+Future development can extend `markovspells` with:
+
+- Multi-order Markov-chain models
+- Group-specific model fitting
+- Stationarity tests
+- Bootstrap uncertainty estimation
+- Model validation and prediction
+- More detailed crop-calendar templates

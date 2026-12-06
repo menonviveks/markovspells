@@ -17,7 +17,9 @@ Depends:
     R (>= 4.1)
 Imports:
     rlang,
-    ggplot2
+    ggplot2,
+    dplyr,
+    lubridate
 Suggests:
     testthat (>= 3.0.0),
     knitr,
