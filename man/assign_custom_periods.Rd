@@ -2,19 +2,20 @@
 % Please edit documentation in R/assign_custom_periods.R
 \name{assign_custom_periods}
 \alias{assign_custom_periods}
-\title{Assign observations to custom periods}
+\title{Assign observations to custom or crop-phase periods}
 \usage{
 assign_custom_periods(dates, period)
 }
 \arguments{
 \item{dates}{A vector of dates.}
 
-\item{period}{A data frame with columns \code{start}, \code{end}, and \code{period}.}
+\item{period}{A data frame with columns \code{start}, \code{end}, and either
+\code{period} or \code{phase}.}
 }
 \value{
 A character vector assigning each date to a period.
 }
 \description{
-Assign observations to custom periods
+Assign observations to custom or crop-phase periods
 }
 \keyword{internal}
