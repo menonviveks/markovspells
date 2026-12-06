@@ -1,5 +1,6 @@
 library(dplyr)
 library(lubridate)
+library(usethis)
 
 set.seed(123)
 
@@ -10,4 +11,4 @@ sample_rainfall <- tibble(
   aet = runif(n = 153, min = 2, max = 6)
 )
 
-usethis::use_data(sample_rainfall, overwrite = TRUE)
+use_data(sample_rainfall, overwrite = TRUE)

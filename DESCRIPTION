@@ -2,12 +2,7 @@ Package: markovspells
 Type: Package
 Title: Markov-Chain Modelling and Spell Analysis for Custom Hydroclimatic State Sequences
 Version: 0.1.0
-Authors@R: person(
-  given = "Vivek",
-  family = "Menon Sreekumar",
-  role = c("aut", "cre"),
-  email = "viveks1998@gmail.com"
-)
+Authors@R: person("Vivek", "Menon Sreekumar", role = c("aut", "cre"), email = "viveks1998@gmail.com")
 Description: Fit homogeneous and time-inhomogeneous Markov chains to user-defined
     hydroclimatic state sequences. Supports static and dynamic thresholds, custom
     classification rules, two or more states, flexible spell definitions, and
@@ -18,18 +13,13 @@ Description: Fit homogeneous and time-inhomogeneous Markov chains to user-define
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Depends:
     R (>= 4.1)
 Imports:
-    dplyr,
-    tidyr,
-    purrr,
-    ggplot2,
-    lubridate,
     rlang
 Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2
